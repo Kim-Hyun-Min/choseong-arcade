@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>초성오락실 · 친구와 도트 퀴즈</title>
-<link rel="stylesheet" href="pixel.css?v=cheer1"><body>
+<link rel="stylesheet" href="pixel.css?v=more1"><body>
 <nav><button class="brand" onclick="go(home)"><canvas id="logo" width="18" height="15"></canvas>초성오락실</button><div class="tools"><button id="sound" onclick="mute()">♫ 소리 켜짐</button><button class="mint" onclick="go(editor)">문제 내기</button><button onclick="go(records)">내 기록</button><button onclick="go(help)">게임 방법</button></div></nav>
 <main><section id="app"></section></main><canvas id="fx"></canvas>
-<script src="coast.js"></script><script src="play.js?v=cheer1"></script><script>
+<script src="questions.js?v=more1"></script><script src="coast.js"></script><script src="play.js?v=more1"></script><script>
 const $=id=>document.getElementById(id),app=$('app'),ink='#292344'
 function bird(id="pet"){
  let g=$(id).getContext('2d')
@@ -16,21 +16,19 @@ function mute(){enabled=!enabled;$('sound').textContent='♫ 소리 '+(enabled?'
 
 function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let c=$('fx'),g=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,p=Array.from({length:65},()=>[Math.random()*16-8,-Math.random()*16,Math.random()*9+4]),t=0;function draw(){g.clearRect(0,0,w,h);if(++t>75)return;p.forEach(([x,y,a],i)=>{g.fillStyle=['#ff7498','#ffd332','#9668ff','#49e7a9'][i%4];g.fillRect(w/2+x*t,h*.45+y*t+.23*t*t,a,a)});requestAnimationFrame(draw)}draw()}
 
-const bank=Object.entries({
-음식:'떡볶이 김치찌개 삼겹살 비빔밥 냉면 돈가스 갈비탕 순두부찌개 불고기 부대찌개 감자튀김 소떡소떡 마라탕 치즈버거 계란말이 닭갈비 김밥 짜장면 탕수육 칼국수',
-동물:'고양이 강아지 기린 다람쥐 코끼리 호랑이 판다 고슴도치 얼룩말 하마 북극곰 거북이 청설모 병아리 오랑우탄 개구리 독수리 돌고래 펭귄 너구리',
-과일:'사과 수박 참외 복숭아 바나나 딸기 자두 오렌지 파인애플 블루베리 샤인머스캣 무화과 멜론 포도 키위 망고',
-운동:'농구 축구 배구 야구 테니스 탁구 배드민턴 줄넘기 수영 스케이트 피겨스케이팅 양궁 태권도 마라톤 볼링 클라이밍',
-장소:'도서관 영화관 편의점 세탁소 놀이터 놀이공원 백화점 수영장 경찰서 지하철역 우체국 동물원 미술관 박물관 운동장 대학교',
-생활용품:'칫솔 치약 수건 냉장고 세탁기 전자레인지 선풍기 가습기 컴퓨터 이어폰 소화기 쓰레기통 휴대전화 리모컨 드라이기 공기청정기',
-사자성어:'일석이조 동문서답 고진감래 이심전심 다다익선 대기만성 유비무환 작심삼일 십시일반 금상첨화 설상가상 일편단심 우왕좌왕 용두사미 청출어람 새옹지마',
-영화:'기생충 겨울왕국 극한직업 부산행 범죄도시 명량 왕의남자 국제시장 신과함께 해운대 도둑들 괴물 베테랑 엑시트 아바타 인사이드아웃',
-악기:'피아노 바이올린 리코더 트럼펫 하모니카 장구 가야금 해금 기타 첼로 드럼 플루트 우쿨렐레 오카리나 클라리넷 색소폰'
-}).flatMap(([h,list])=>list.split(' ').map(a=>[a,h]))
 const levels=['쉬움','보통','어려움','초고수'],seconds=[0,30,15,8],initial=s=>Array.from(s.replace(/ /g,''),c=>'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((c.charCodeAt(0)-44032)/588)]).join(''),clean=s=>s.replace(/\s/g,''),escapeHTML=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let level=1,qs=[],index,points,marks,done,deadline,custom=false,opponent=null,active=false
 const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
-function pick(seed){let copy=bank.slice(),arr=[];while(arr.length<5){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let q=copy.splice(seed%copy.length,1)[0];if(!arr.some(r=>initial(r[0])===initial(q[0])))arr.push(q)}return arr}
+function pick(seed,difficulty=level,excluded=[]){
+ const pool=questionSets[difficulty].filter(([a])=>!excluded.includes(a)),arr=[]
+ while(arr.length<5&&pool.length){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  const q=pool.splice(Math.floor(seed/4294967296*pool.length),1)[0]
+  if(!arr.some(([a,h])=>h===q[1]||initial(a)===initial(q[0])))arr.push(q)
+ }
+ if(arr.length!==5)throw Error('문제 수 부족')
+ return arr
+}
 
 function options(){return '<div class="between"><b>난이도</b><small id="limit"></small></div><div class="row">'+levels.map((s,i)=>'<button class="choice" onclick="selectLevel('+i+')">'+s+'</button>').join('')+'</div>'}
 function selectLevel(i){level=i;document.querySelectorAll('.choice').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});$('limit').textContent=i?'문제당 '+seconds[i]+'초':'시간 제한 없음'}

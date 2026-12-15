@@ -9,9 +9,32 @@ function depart(){let action=waiting;active=false;stay();action()}
 function daily(){
  active=false;opponent=null;custom=false;mode='오늘의 초성'
  if(location.hash)history.replaceState(null,'',location.href.split('#')[0])
- qs=pick(Number(today().replaceAll('-','')));start()
+ qs=dailySet();start()
 }
-function randomGame(){mode='랜덤 퀴즈';opponent=null;custom=false;qs=pick(Date.now());start()}
+function dailySet(){
+ const day=Number(today().replaceAll('-',''))
+ return pick(Math.imul(day,2654435761)+level*7919)
+}
+let recentByLevel=[[],[],[],[]]
+function randomSet(){
+ const key='recentQuiz-'+level
+ let recent=recentByLevel[level]
+ try{
+  const saved=JSON.parse(localStorage.getItem(key))
+  if(Array.isArray(saved))recent=saved.slice(-50)
+ }catch{}
+ const items=pick(Date.now()+Math.floor(Math.random()*1e9),level,recent.concat(dailySet().map(q=>q[0])))
+ recentByLevel[level]=recent.concat(items.map(q=>q[0])).slice(-50)
+ try{localStorage.setItem(key,JSON.stringify(recentByLevel[level]))}catch{}
+ return items
+}
+function randomGame(){mode='랜덤 퀴즈';opponent=null;custom=false;qs=randomSet();start()}
+function changeLevel(value){
+ if(active||mode==='친구 도전장')return
+ level=Number(value)
+ qs=mode==='랜덤 퀴즈'?randomSet():dailySet()
+ start()
+}
 function show(html){
  clearInterval(clock);waiting=null;app.innerHTML=html
  if($('pet'))bird()
@@ -30,7 +53,7 @@ function begin(){
 }
 function frame(content,speech){
  let d=today().split('-'),label=mode==='오늘의 초성'?Number(d[1])+'월 '+Number(d[2])+'일 · '+mode:mode
- let difficulty='<label>난이도 <select id="difficulty" onchange="level=Number(this.value);question()" '+(active||mode==='친구 도전장'?'disabled':'')+'>'+levels.map((v,i)=>'<option value="'+i+'" '+(i===level?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+ let difficulty='<label>난이도 <select id="difficulty" onchange="changeLevel(this.value)" '+(active||mode==='친구 도전장'?'disabled':'')+'>'+levels.map((v,i)=>'<option value="'+i+'" '+(i===level?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  show('<div class="window"><div class="bar"><span>✦ '+label+'</span><span aria-hidden="true">─ □</span></div><div id="leave"></div><div class="game"><div class="scene"><canvas id="sea"></canvas>'+pet+'<div class="bubble">'+speech+'</div></div><div class="play"><div class="status"><strong>문제 '+(index+1)+' / '+qs.length+'</strong><div class="steps">'+qs.map((_,i)=>'<i class="'+(i<marks.length?marks[i]?'ok':'no':i===index?'now':'')+'"></i>').join('')+'</div><span>SCORE '+String(points).padStart(4,'0')+'</span></div>'+content+'</div></div><footer><span>정답 '+points/100+' / '+qs.length+'</span>'+difficulty+'<button onclick="go('+(mode==='오늘의 초성'?'randomGame':'daily')+')">'+(mode==='오늘의 초성'?'랜덤 문제':'오늘의 문제')+'</button></footer></div>')
 }
 function question(){
