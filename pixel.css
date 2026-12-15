@@ -30,3 +30,19 @@ textarea{width:100%;font-size:14px;resize:vertical}#fx{position:fixed;inset:0;po
 @keyframes hop{50%{transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:760px){nav{padding:14px 0 10px;flex-wrap:wrap}.brand{font-size:23px}.tools{gap:5px;flex-wrap:wrap}.tools button{font-size:14px;padding:5px 8px}.game{grid-template-columns:1fr;padding:8px;gap:8px}.scene{min-height:0;height:clamp(116px,22svh,190px)}#sea{object-position:50% 64%}.scene .bird{width:72px;height:60px;bottom:6%;margin-left:-36px}.bubble{top:6%;font-size:13px;padding:3px 8px}.play{padding:10px;gap:10px}.board{padding:12px 6px;gap:9px}.tiles b{min-width:36px;font-size:25px}.answer button,.answer input{padding:8px;font-size:15px}.actions small{font-size:13px}.bar,footer{padding:6px 8px;font-size:13px}.panel{padding:15px;gap:12px}.row{gap:4px}footer label{margin-left:0}footer{gap:5px}footer select,footer button{font-size:13px;padding:5px}.steps{margin:0}.status{font-size:13px}}
 @media(max-width:480px){nav{justify-content:center}.tools{width:100%}.tools button{flex:1;white-space:nowrap;padding-inline:2px}.brand{line-height:1}.brand canvas{width:33px;height:28px}.actions button{padding:6px 9px}.actions small{max-width:52%}.bar span:last-child{letter-spacing:0}}
+
+html{scrollbar-gutter:stable}
+.menuBody{justify-content:center}
+.choices,.compose{display:grid;gap:8px;min-width:0}
+.choices{gap:12px}.choices h2{text-align:center;margin-bottom:4px}
+.choices button{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:13px 16px}
+.choices small{font-weight:400;color:#59496d}
+.editRow{display:grid;grid-template-columns:18px minmax(0,1fr) minmax(0,1.25fr) minmax(64px,.8fr);align-items:center;gap:6px;font-size:14px}
+.editRow input{width:100%;padding:5px 7px;font-size:16px}
+.editRow strong{font-size:13px;overflow-wrap:anywhere;color:#745b92}
+.compose .choice{padding-block:6px}
+.historyList{display:grid;align-content:start;gap:10px;overflow:auto;height:274px;padding-right:4px}
+.historyList .board{height:265px}
+@media(min-width:761px){.menuBody{padding-block:12px}.game>.scene{min-height:380px}}
+@media(max-width:760px){.choices button{padding:11px 9px}.choices small,.compose p,footer small{font-size:13px}.editRow{gap:4px;grid-template-columns:14px 1fr 1.2fr 58px}.editRow input{padding:6px 3px;font-size:14px}.compose .choice{font-size:13px}.historyList{height:242px}.historyList .board{height:232px}footer small{order:3;width:100%}}
+@media(max-width:370px){.choices button{flex-wrap:wrap}.choices small{font-size:12px}}
