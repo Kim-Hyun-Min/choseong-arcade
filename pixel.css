@@ -46,3 +46,5 @@ html{scrollbar-gutter:stable}
 @media(min-width:761px){.menuBody{padding-block:12px}.game>.scene{min-height:380px}}
 @media(max-width:760px){.choices button{padding:11px 9px}.choices small,.compose p,footer small{font-size:13px}.editRow{gap:4px;grid-template-columns:14px 1fr 1.2fr 58px}.editRow input{padding:6px 3px;font-size:14px}.compose .choice{font-size:13px}.historyList{height:242px}.historyList .board{height:232px}footer small{order:3;width:100%}}
 @media(max-width:370px){.choices button{flex-wrap:wrap}.choices small{font-size:12px}}
+
+.tiles.longWord{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.tiles.longWord b{font-size:clamp(16px,2.4vw,24px);min-width:0}.editRow strong{min-width:0;word-break:break-all}.score{word-break:break-all}@media(max-width:480px){.tiles.longWord{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.longWord b{font-size:18px}}
