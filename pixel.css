@@ -48,3 +48,22 @@ html{scrollbar-gutter:stable}
 @media(max-width:370px){.choices button{flex-wrap:wrap}.choices small{font-size:12px}}
 
 .tiles.longWord{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.tiles.longWord b{font-size:clamp(16px,2.4vw,24px);min-width:0}.editRow strong{min-width:0;word-break:break-all}.score{word-break:break-all}@media(max-width:480px){.tiles.longWord{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.longWord b{font-size:18px}}
+
+.play .board{position:relative;overflow:hidden}
+.tiles b{width:1.5em;min-width:0}
+.tiles.longWord b{width:auto}
+.won .board{background:#e4f9ef;border-color:#628e89}
+.won .tiles b{background:#fff5bd;color:#50415b;border-color:#796286;box-shadow:0 2px #c7b4ce}
+.won #msg,.won #time,.won .status span{color:#196b57;font-weight:700}
+.won .status span{animation:scorePop .5s steps(5)}
+.missed .tiles b{background:#ffe6e7}
+.play button:disabled{opacity:.55;cursor:default;transform:none}
+.answer input[readonly]{background:#faf7ff;color:#58456e}
+.answer input{font-size:16px}
+.answer button{white-space:nowrap}
+.scene.cheer .bird{animation:cheer .78s steps(10) 2,hop 1.6s 1.56s steps(2) infinite;transform-origin:center bottom}
+.spark{position:absolute;pointer-events:none;width:16px;height:16px;clip-path:polygon(40% 0,60% 0,60% 25%,75% 25%,75% 40%,100% 40%,100% 60%,75% 60%,75% 75%,60% 75%,60% 100%,40% 100%,40% 75%,25% 75%,25% 60%,0 60%,0 40%,25% 40%,25% 25%,40% 25%)}
+@keyframes cheer{0%,100%{transform:translateY(0)}12%,85%{transform:scale(1.08,.88)}45%{transform:translateY(-45%) rotate(-6deg)}65%{transform:translateY(-32%) rotate(5deg)}}
+@keyframes scorePop{40%{transform:scale(1.13);color:#b05485}}
+@media(max-width:760px){.scene.cheer .bird{animation-name:littleCheer,hop}.tiles:not(.longWord) b{width:36px}}
+@keyframes littleCheer{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px) rotate(-6deg)}}

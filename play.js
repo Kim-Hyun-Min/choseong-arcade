@@ -17,7 +17,7 @@ function show(html){
  if($('pet'))bird()
  if($('sea'))coast()
  if(!$('msg')){let dest=$('out')||app.querySelector('.panel')||app;dest.insertAdjacentHTML('beforeend','<div id="msg" role="status"></div>')}
- window.scrollTo(0,0)
+ if(!app.querySelector('.play .answer'))window.scrollTo(0,0)
 }
 function toast(t){$('msg').textContent=t}
 function start(){active=false;index=points=0;marks=[];question()}
@@ -38,12 +38,67 @@ function question(){
  let [a,h]=qs[index],s=initial(a),sec=seconds[level]
  frame('<div class="board"><div><span class="tag">'+(custom?'친구 출제':escapeHTML(h))+'</span><small>'+s.length+'글자 · '+levels[level]+'</small></div><div class="tiles '+(s.length>12?'longWord':'')+'">'+[...s].map(x=>'<b>'+x+'</b>').join('')+'</div><small id="hint">'+(custom&&h?'힌트 · '+escapeHTML(h):'초성에 맞는 단어는 무엇일까요?')+'</small></div><form class="answer" onsubmit="event.preventDefault();begin();check()"><input autocomplete="off" oninput="begin()" id="answer" maxlength="60" aria-label="정답" placeholder="정답을 입력하세요"><button class="sun">정답 확인</button></form><div id="msg" role="status">'+(sec?'입력을 시작하면 '+sec+'초가 주어져요.':'시간 제한 없이 풀어 보세요.')+'</div><div class="actions"><button class="mint" onclick="hint()">✦ 힌트</button><button onclick="finish(false)">포기</button><small id="time">'+(sec?sec+'초':'시간 제한 없음')+'</small></div>',index?'다음 문제도 도전!':'같이 초성 풀어 볼까?')
 }
-function hint(){begin();$('hint').textContent='첫 글자는 ‘'+clean(qs[index][0])[0]+'’이에요.';toast('힌트를 사용했어요.');$('answer').focus()}
+function hint(){begin();$('hint').textContent='첫 글자는 ‘'+clean(qs[index][0])[0]+'’이에요.';toast('힌트를 사용했어요.');$('answer').focus({preventScroll:true})}
 function finish(ok){
  if(done)return
  active=true;done=true;clearInterval(clock);marks.push(ok)
- if(ok){points+=100;burst()}beep(ok)
- frame('<div class="board"><h2 class="'+(ok?'win':'lose')+'">'+(ok?'정답! +100점':deadline&&Date.now()>=deadline?'시간 종료':'정답 공개')+'</h2><div class="score">'+escapeHTML(qs[index][0])+'</div></div><button class="sun big" onclick="advance()">'+(index===qs.length-1?'결과 보기':'다음 문제')+'</button>',ok?'딩동댕! 맞혔어!':'괜찮아, 또 해 보자!')
+ const answer=clean(qs[index][0]),play=app.querySelector('.play'),scene=app.querySelector('.scene')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const timedOut=deadline!==null&&Date.now()>=deadline
+ const before=window.scrollY
+ if(ok)points+=100
+ beep(ok)
+ $('difficulty').disabled=true
+ play.classList.add(ok?'won':'missed')
+ play.querySelector('.steps').children[index].className=ok?'ok':'no'
+ const score=play.querySelector('.status span')
+ score.textContent='SCORE '+String(points).padStart(4,'0')
+ app.querySelector('footer span').textContent='정답 '+points/100+' / '+qs.length
+ scene.querySelector('.bubble').textContent=ok?['딩동댕! 잘했어!','정답이야, 멋져!','역시 초성 달인!'][index%3]:'괜찮아, 또 해 보자!'
+ const tiles=play.querySelectorAll('.tiles b')
+ tiles.forEach((tile,i)=>{
+   tile.textContent=answer[i]
+   if(ok&&!reduced)tile.animate([
+    {transform:'translateY(0) scaleY(1)',background:'#fff9f5'},
+    {transform:'translateY(-7px) scaleY(.12)',background:'#ffecac',offset:.32},
+    {transform:'translateY(-5px) scaleY(1.1)',background:'#fff2b2',offset:.55},
+    {transform:'translateY(0) scaleY(1)'}],
+    {duration:410,delay:i*Math.min(72,510/tiles.length),easing:'ease-out',fill:'backwards'})
+ })
+ const field=$('answer'),next=play.querySelector('.answer button')
+ field.value=qs[index][0];field.readOnly=true;field.scrollLeft=0
+ next.type='button';next.textContent=index===qs.length-1?'결과 보기':'다음 문제'
+ next.onclick=advance
+ play.querySelector('.answer').onsubmit=e=>{e.preventDefault();advance()}
+ play.querySelectorAll('.actions button').forEach(b=>b.disabled=true)
+ $('time').textContent=ok?'★ +100점':timedOut?'시간 종료':'정답 공개'
+ $('msg').textContent=ok?'정답이에요!  +100점':timedOut?'시간이 다 됐어요.':'정답을 공개했어요.'
+.textContent=ok?'잘했어요!': '정답을 확인해 보세요.'
+ next.focus({preventScroll:true})
+ if(window.scrollY!==before)window.scrollTo({top:before,behavior:'instant'})
+ if(!ok)return
+ const g=$('pet').getContext('2d')
+ for(let x of [4,11]){
+  g.fillStyle='#ffde48';g.fillRect(x,6,4,2)
+  g.fillStyle=ink;g.fillRect(x,7,1,1);g.fillRect(x+1,6,2,1);g.fillRect(x+3,7,1,1)
+ }
+ if(reduced)return
+ scene.classList.add('cheer')
+ const shine=(target,n)=>{
+   for(let i=0;i<n;i++){
+    const star=document.createElement('i')
+    star.className='spark';star.setAttribute('aria-hidden','true')
+    const side=i%2?1:-1,dist=target===scene?45:26
+    star.style.left=target===scene?'calc(50% + '+side*(dist+i*2)+'px)':(i%2?90-i:6+i)+'%'
+    star.style.top=target===scene?'65%':(36+i%4*11)+'%'
+    star.style.background=['#ffbb38','#f480a6','#ab86ed','#53c6af'][i%4]
+    target.append(star)
+    const dx=side*(10+i*2),dy=-24-(i%4)*12
+    const anim=star.animate([{opacity:0,transform:'scale(.25)'},{opacity:1,transform:'translate('+dx/2+'px,'+dy/2+'px) scale(1.18)',offset:.4},{opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.5)'}],{duration:790,delay:i*65,fill:'both',easing:'ease-out'})
+    anim.onfinish=()=>star.remove()
+   }
+ }
+ shine(scene,8);shine(play.querySelector('.board'),10)
 }
 function help(){show('<div class="panel"><h2>게임 방법</h2><p>초성을 보고 정답을 한글로 적어 보세요. 띄어쓰기는 자유예요.</p><p>첫 입력이나 힌트 사용 시 타이머가 시작돼요. 쉬움은 시간 제한이 없어요.</p><p>한 문제에 100점! 결과를 복사하면 친구도 같은 문제를 풀 수 있어요.</p><button onclick="home()">처음으로</button></div>')}
 
