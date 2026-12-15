@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>초성오락실 · 친구와 도트 퀴즈</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#292344;font:600 16px/1.5 "Malgun Gothic",sans-serif;word-break:keep-all;background:#8cdaff}#sky,#fx{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}#sky{z-index:-1}#fx{z-index:4}
+main{min-height:100svh;display:grid;place-items:center;padding:65px 16px 84px}section{width:min(100%,448px);text-align:center;min-width:0}h1,h2,p{margin:0}h1{font:bold clamp(40px,10vw,64px)/1.3 "Arial Black","Malgun Gothic",sans-serif;letter-spacing:-.085em;color:#ffda50;-webkit-text-stroke:7px #292344;paint-order:stroke fill;text-shadow:0 5px #f5824f,0 9px #292344;transform:rotate(-3deg);margin:0 0 34px}h1 span{color:#fff9dc}h2{font-size:25px;letter-spacing:-1px}button,input,textarea{font:inherit;color:inherit;border:3px solid #292344;border-radius:10px;background:white;padding:12px;min-width:0}button{cursor:pointer;font-weight:900;background:#fff8dc;box-shadow:0 4px #292344,inset 0 -4px #0001;transition:transform .1s}button:hover{filter:brightness(1.05);transform:translateY(-2px)}button:active{transform:translateY(3px);box-shadow:0 1px #292344}button:focus-visible,input:focus,textarea:focus{outline:3px solid #7753f6;outline-offset:2px}
+nav{position:absolute;top:16px;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center}nav button{font-size:14px;padding:7px 12px;border-radius:8px}
+.panel{background:#fff9e5;border:4px solid;border-radius:20px;padding:24px;box-shadow:0 7px #292344,inset 0 -7px #f6dbad,0 13px #34275426;display:grid;gap:16px}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.between{justify-content:space-between;display:flex;align-items:center;gap:6px}
+small,.small{font-size:14px;color:#615577}.sun{background:#ffd64b}.mint{background:#70e6bf}.pink{background:#ff96ad}.big{font-size:21px;padding:15px}.choice{font-size:15px;padding:9px 0;background:#fffef6}.on{background:#a996ff}.label{text-align:left;font-size:14px;margin-bottom:-9px}.bird{width:108px;height:90px;image-rendering:pixelated;animation:hop 1.5s steps(3) infinite;display:block;margin:auto}
+@keyframes hop{50%{transform:translateY(-8px)}}@keyframes shake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(6px)}}.shake{animation:shake .2s}
+.tiles{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;padding:14px 0}.tiles b{background:#ffda5a;border:3px solid;border-radius:7px;box-shadow:0 4px #292344;font-size:clamp(25px,7vw,38px);width:1.55em}.field{display:grid;gap:6px;text-align:left}.field input{width:100%;padding:9px;font-size:16px}.field input+input{font-weight:500}.rule{border-top:2px dashed #d7bf9a;padding-top:12px}.score{font-size:42px;color:#7647c9;font-weight:1000}.track{height:12px;background:#e7dcc7;border:2px solid;border-radius:4px;overflow:hidden}.track div{height:100%;background:#fa7886}
+textarea{width:100%;font-size:15px;resize:vertical}#msg{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#292344;color:white;padding:11px 18px;border-radius:12px;text-align:center;z-index:8;width:max-content;max-width:90%}#msg:empty{display:none}.link{background:none;box-shadow:none;border:0;text-decoration:underline;font-size:14px;padding:5px}strong{color:#7344ba}.win{color:#08744f}.lose{color:#bd3047}
+@media(max-width:480px){.panel{padding:18px 15px 23px;gap:14px}.row{gap:6px}.row button{padding-inline:4px}main{padding:77px 14px 62px}.bird{width:90px;height:75px}h1{margin-bottom:27px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<canvas id="sky"></canvas><nav><button onclick="home()">▦ 초성오락실</button><button id="sound" onclick="mute()">♫ 소리 켜짐</button></nav><main><section id="app"></section></main><canvas id="fx"></canvas><div role="status" id="msg"></div>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),ink='#292344'
+function scenery(){
+ const c=$('sky'),w=c.width=Math.ceil(innerWidth/4),h=c.height=Math.ceil(innerHeight/4),g=c.getContext('2d')
+ function rect(x,y,a,b,col){g.fillStyle=col;g.fillRect(Math.floor(x),Math.floor(y),a,b)}
+ for(let i=0;i<20;i++){let t=i/19;rect(0,i*h/20,w,Math.ceil(h/20)+1,'rgb('+[102+144*t,191+58*t,255-34*t].join(',')+')')}
+ for(let i=0;i<13;i++){let x=(i*97)%(w+60)-30,y=8+(i*47)%Math.max(24,h*.66);for(let j=0;j<2;j++){let k=j?'#fffdeb':'#b1e5fa',v=y-j*3;rect(x,v,42,4,k);rect(x+4,v-4,32,5,k);rect(x+9,v-8,13,6,k);rect(x+12,v-10,7,3,k);rect(x+24,v-6,7,4,k);rect(x+44,v+2,5,2,k)}}
+ for(let i=0;i<38;i++){let x=i*117%w,y=(i*23+14)%h;rect(x,y,3,1,'white');rect(x+1,y-1,1,3,'white')}
+ for(let l=0;l<3;l++)for(let x=0;x<w;x+=2){let y=h-11-(.24-l*.071)*h*(.66+.28*Math.sin(x*.035+l*2)+.19*Math.cos(x*.09+l));y=2*Math.floor(y/2);rect(x,y,2,h,['#87c1de','#62bea6','#47a478'][l]);rect(x,y,2,3,['#b6e4eb','#a4e59e','#78d575'][l])}
+ rect(0,h-10,w,10,'#734d60');rect(0,h-9,w,6,'#a8e853');rect(0,h-5,w,3,'#5eb849')
+ for(let x=1;x<w;x+=7){rect(x,h-3,3,2,'#428360');rect(x,h-10,2,2,'#cefa68');if(x%4===1){let y=h-13-(x%5);rect(x,y,1,7,'#377869');rect(x-1,y-2,3,5,x%3?'#fffcec':'#ff8399');rect(x-2,y-1,5,3,x%3?'#fffcec':'#ff8399');rect(x,y,1,1,'#ffb738')}}
+}
+onresize=scenery;scenery()
+function bird(){
+ let g=$('pet').getContext('2d')
+ ;['       kk  kk','       kykkyk','    kkkkyyykkk','   kyyyyyyyyyyk','  kyywwyyyyyyyyk','  kyyyyyyyyyyyyk',' kyyykkyyyykkyyyk',' kyyykkyoooykyyyk',' kypppykoookypppk',' kyyyyywwwwwyyyyk','kkyyywwwwwwwwyyykk','kyykwwwwwwwwwkyyyk',' kkywwwwwwwwwyykk','   kkkkkkkkkkkk','    ook    koo'].forEach((r,y)=>[...r].forEach((v,x)=>{if(v!=' '){g.fillStyle=({k:ink,y:'#ffde48',w:'#fffbea',p:'#ff897c',o:'#f58332'})[v];g.fillRect(x,y,1,1)}}))
+}
+const pet='<canvas aria-hidden="true" class="bird" id="pet" width="18" height="15"></canvas>'
+let audio,enabled=true,toastTimer,clock
+function beep(ok=true){if(!enabled)return;try{audio??=new AudioContext();audio.resume();(ok?[523,659,784,1046]:[330,220]).forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.065;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.13)})}catch{}}
+function mute(){enabled=!enabled;$('sound').textContent='♫ 소리 '+(enabled?'켜짐':'꺼짐');beep()}
+function toast(t){clearTimeout(toastTimer);$('msg').textContent=t;toastTimer=setTimeout(()=>$('msg').textContent='',2700)}
+function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let c=$('fx'),g=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,p=Array.from({length:65},()=>[Math.random()*16-8,-Math.random()*16,Math.random()*9+4]),t=0;function draw(){g.clearRect(0,0,w,h);if(++t>75)return;p.forEach(([x,y,a],i)=>{g.fillStyle=['#ff7498','#ffd332','#9668ff','#49e7a9'][i%4];g.fillRect(w/2+x*t,h*.45+y*t+.23*t*t,a,a)});requestAnimationFrame(draw)}draw()}
+
+const bank=Object.entries({
+음식:'떡볶이 김치찌개 삼겹살 비빔밥 냉면 돈가스 갈비탕 순두부찌개 불고기 부대찌개 감자튀김 소떡소떡 마라탕 치즈버거 계란말이 닭갈비 김밥 짜장면 탕수육 칼국수',
+동물:'고양이 강아지 기린 다람쥐 코끼리 호랑이 판다 고슴도치 얼룩말 하마 북극곰 거북이 청설모 병아리 오랑우탄 개구리 독수리 돌고래 펭귄 너구리',
+과일:'사과 수박 참외 복숭아 바나나 딸기 자두 오렌지 파인애플 블루베리 샤인머스캣 무화과 멜론 포도 키위 망고',
+운동:'농구 축구 배구 야구 테니스 탁구 배드민턴 줄넘기 수영 스케이트 피겨스케이팅 양궁 태권도 마라톤 볼링 클라이밍',
+장소:'도서관 영화관 편의점 세탁소 놀이터 놀이공원 백화점 수영장 경찰서 지하철역 우체국 동물원 미술관 박물관 운동장 대학교',
+생활용품:'칫솔 치약 수건 냉장고 세탁기 전자레인지 선풍기 가습기 컴퓨터 이어폰 소화기 쓰레기통 휴대전화 리모컨 드라이기 공기청정기',
+사자성어:'일석이조 동문서답 고진감래 이심전심 다다익선 대기만성 유비무환 작심삼일 십시일반 금상첨화 설상가상 일편단심 우왕좌왕 용두사미 청출어람 새옹지마',
+영화:'기생충 겨울왕국 극한직업 부산행 범죄도시 명량 왕의남자 국제시장 신과함께 해운대 도둑들 괴물 베테랑 엑시트 아바타 인사이드아웃',
+악기:'피아노 바이올린 리코더 트럼펫 하모니카 장구 가야금 해금 기타 첼로 드럼 플루트 우쿨렐레 오카리나 클라리넷 색소폰'
+}).flatMap(([h,list])=>list.split(' ').map(a=>[a,h]))
+const levels=['쉬움','보통','어려움','초고수'],seconds=[0,30,15,8],initial=s=>Array.from(s.replace(/ /g,''),c=>'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((c.charCodeAt(0)-44032)/588)]).join(''),clean=s=>s.replace(/\s/g,''),escapeHTML=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+let level=1,qs=[],index,points,marks,done,deadline,custom=false,opponent=null,active=false
+const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
+function pick(seed){let copy=bank.slice(),arr=[];while(arr.length<5){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let q=copy.splice(seed%copy.length,1)[0];if(!arr.some(r=>initial(r[0])===initial(q[0])))arr.push(q)}return arr}
+function show(html){clearInterval(clock);app.innerHTML=html;if($('pet'))bird();window.scrollTo(0,0)}
+function options(){return '<div class="between"><b>난이도</b><small id="limit"></small></div><div class="row">'+levels.map((s,i)=>'<button class="choice" onclick="selectLevel('+i+')">'+s+'</button>').join('')+'</div>'}
+function selectLevel(i){level=i;document.querySelectorAll('.choice').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});$('limit').textContent=i?'문제당 '+seconds[i]+'초':'시간 제한 없음'}
+function home(){if(active&&!confirm('진행 중인 게임을 끝내고 나갈까요?'))return;active=false;opponent=null;custom=false;if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);show(pet+'<h1>초성<span>오락실</span></h1><div class="panel"><div class="between"><h2>오늘의 초성</h2><small>'+today().replaceAll('-','. ')+'</small></div><div class="tiles" style="padding:2px 0 8px"><b>ㅊ</b><b>ㅅ</b><b>ㅋ</b><b>ㅈ</b></div>'+options()+'<button class="sun big" onclick="daily()">▶ 오늘의 5문제 시작</button><div class="row"><button class="mint" onclick="editor()">✎ 직접 출제</button><button onclick="randomGame()">랜덤 5문제</button></div><button class="link" onclick="records()">내 기록 보기</button></div>');selectLevel(level)}
+function daily(){qs=pick(Number(today().replaceAll('-','')));start()}
+function randomGame(){opponent=null;custom=false;qs=pick(Date.now());start()}
+function editor(){show('<div class="panel"><h2>친구에게 문제 내기</h2><p class="small">한글 정답을 1~5개 적어 주세요.<br>빈칸은 건너뛰고 띄어쓰기는 무시해요.</p>'+Array.from({length:5},(_,i)=>'<div class="field"><div class="between"><label for="a'+i+'">문제 '+(i+1)+'</label><strong id="p'+i+'"></strong></div><input id="a'+i+'" maxlength="20" placeholder="정답 (한글 12자 이내)" oninput="preview('+i+')"><input id="h'+i+'" maxlength="30" placeholder="힌트 (선택)" aria-label="'+(i+1)+'번 힌트"></div>').join('')+options()+'<button class="sun big" onclick="make()">도전 링크 복사</button><small>링크에 정답이 포함돼요. 민감한 정보는 입력하지 마세요.</small><div id="out"></div><button onclick="home()">처음으로</button></div>');selectLevel(level)}
+function valid(s){return /^[가-힣 ]{1,20}$/.test(s)&&clean(s).length>0&&clean(s).length<=12}
+function preview(i){let s=$('a'+i).value;$('p'+i).textContent=valid(s)?initial(s):s?'한글 1~12자':''}
+function make(){let arr=[];for(let i=0;i<5;i++){let a=$('a'+i).value.trim(),h=$('h'+i).value.trim();if(!a&&!h)continue;if(!valid(a)){toast((i+1)+'번 정답은 한글 1~12자로 적어 주세요');$('a'+i).focus();return}arr.push([a,h])}if(!arr.length)return toast('정답을 하나 이상 적어 주세요');qs=arr;custom=true;share(null)}
+function link(score){let data=JSON.stringify([level,qs,score,custom]);return (location.protocol==='file:'?'https://kim-hyun-min.github.io/choseong-arcade/':location.href.split('#')[0])+'#q='+btoa(Array.from(new TextEncoder().encode(data),b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+async function copy(t){let out=$('out');out.innerHTML='<textarea readonly aria-label="공유할 내용"></textarea>';let el=out.firstChild;el.value=t;try{await navigator.clipboard.writeText(t);toast('복사했어요! 친구에게 붙여넣어 주세요')}catch{el.select();toast(document.execCommand('copy')?'복사했어요!':'선택한 내용을 복사해 주세요')}}
+function share(score){copy(link(score))}
+function load(){if(!location.hash)return home();try{let raw=location.hash.slice(3);if(!location.hash.startsWith('#q=')||raw.length>3000)throw 0;let [l,q,s,c]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))));if(!Number.isInteger(l)||l<0||l>3||!Array.isArray(q)||q.length<1||q.length>5||!q.every(r=>Array.isArray(r)&&r.length===2&&r.every(x=>typeof x==='string')&&valid(r[0])&&r[1].length<=30)||!(s===null||Number.isInteger(s)&&s>=0&&s<=q.length*100))throw 0;active=false;qs=q;level=l;opponent=s;custom=!!c;show(pet+'<h1>도전<span>장</span></h1><div class="panel"><h2>친구가 보낸 초성퀴즈</h2><p>'+q.length+'문제 · '+levels[l]+' · '+(l?'한 문제 '+seconds[l]+'초':'시간 제한 없음')+'</p>'+(s===null?'':'<strong>친구의 기록 '+s+'점</strong>')+'<button class="sun big" onclick="start()">▶ 도전 시작</button><button onclick="editor()">나도 문제 만들기</button></div>')}catch{active=false;home();toast('도전 링크가 올바르지 않아요')}}
+onhashchange=load
+
+function start(){active=true;index=points=0;marks=[];beep();question()}
+function question(){done=false;let [a,h]=qs[index],sec=seconds[level];show('<div class="panel"><div class="between"><b>문제 '+(index+1)+' / '+qs.length+'</b><strong>'+points+'점</strong></div>'+(sec?'<div class="track"><div id="bar"></div></div>':'')+'<div class="between"><span>'+levels[level]+'</span><span id="time">'+(sec?sec+'초':'시간 제한 없음')+'</span></div>'+pet+'<div class="tiles">'+[...initial(a)].map(x=>'<b>'+x+'</b>').join('')+'</div><p>'+(h?'힌트 · '+escapeHTML(h):'초성에 맞는 단어는?')+'</p><form class="field" onsubmit="event.preventDefault();check()"><input autocomplete="off" id="answer" maxlength="25" aria-label="정답" placeholder="정답을 입력하세요"><button class="sun big">정답 확인</button></form><button class="link" onclick="finish(false)">포기하고 정답 보기</button><small>정답 100점 · 틀리면 다시 도전할 수 있어요</small></div>');$('answer').focus();deadline=sec?Date.now()+sec*1000:Infinity;if(sec)clock=setInterval(()=>{let t=Math.max(0,deadline-Date.now());$('bar').style.width=100*t/sec/1000+'%';$('time').textContent=Math.ceil(t/1000)+'초';if(!t)finish(false)},80)}
+function check(){if(done)return;if(Date.now()>=deadline)return finish(false);let v=clean($('answer').value);if(!v)return toast('정답을 입력해 주세요');if(v===clean(qs[index][0]))return finish(true);beep(false);toast('아쉬워요! 한 번 더 도전해 보세요');let el=$('answer');el.select();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function finish(ok){if(done)return;done=true;clearInterval(clock);$('msg').textContent='';marks.push(ok);if(ok){points+=100;burst()}beep(ok);show('<div class="panel">'+pet+'<h2 class="'+(ok?'win':'lose')+'">'+(ok?'정답! +100점':Date.now()>=deadline?'시간 종료!':'다음 기회에!')+'</h2><div class="score">'+escapeHTML(qs[index][0])+'</div><button class="sun big" onclick="advance()">'+(index===qs.length-1?'결과 보기':'다음 문제')+'</button></div>')}
+function advance(){if(++index<qs.length)return question();active=false;try{let history=read();history.unshift([today(),levels[level],points,qs.length]);localStorage.setItem('arcade1',JSON.stringify(history.slice(0,20)))}catch{}result()}
+function read(){try{return JSON.parse(localStorage.getItem('arcade1'))||[]}catch{return []}}
+function records(){show('<div class="panel"><h2>내 기록</h2><small>이 브라우저의 최근 20판</small>'+(read().map(([date,l,s,n])=>'<div class="between rule"><small>'+escapeHTML(String(date))+'</small>'+escapeHTML(String(l))+'<strong>'+Number(s)+' / '+Number(n)*100+'점</strong></div>').join('')||'<p>아직 플레이한 기록이 없어요.</p>')+'<button onclick="home()">처음으로</button></div>')}
+function squares(){return marks.map(v=>v?'🟩':'🟥').join('')}
+function shareResult(){copy('🐥 초성오락실 · '+levels[level]+'\n'+squares()+' '+points+' / '+qs.length*100+'점\n같은 문제에 도전해 봐!\n'+link(points))}
+function result(){if(points)burst();show('<div class="panel">'+pet+'<h2>'+(opponent===null?(points===100*qs.length?'모두 맞혔어요!':'게임 끝!'):points===opponent?'무승부!':points>opponent?'내가 이겼어요!':'친구가 이겼어요!')+'</h2><div class="score">'+points+'점</div><p>'+squares()+'</p><small>'+levels[level]+' · '+qs.length+'문제 중 '+points/100+'개 정답'+(opponent===null?'':' · 친구 '+opponent+'점')+'</small><button class="sun" onclick="shareResult()">결과 + 도전 링크 복사</button><button class="mint" onclick="share(null)">문제 링크만 복사</button><div id="out"></div><div class="row"><button onclick="editor()">직접 출제</button><button onclick="home()">처음으로</button></div></div>')}
+load()
+</script></html>
+
